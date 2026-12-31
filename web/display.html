@@ -1,0 +1,165 @@
+﻿<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-theme="dark" data-state="idle" data-locked="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0A172B" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AneDisplay">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>AneDisplay</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/display.css?v=8.1">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+  </div>
+
+  <!-- Full-bleed operator / country branded backdrop with silky translucent wave ribbon -->
+  <div class="operator-backdrop" id="operatorBackdrop" aria-hidden="true">
+    <div class="operator-sheen"></div>
+    <svg class="operator-waves" id="operatorWaves" viewBox="0 0 1000 1333" preserveAspectRatio="xMidYMid slice" fill="none"></svg>
+  </div>
+
+  <!-- Tiny silent corner connection dot (zero text) -->
+  <div class="status-dot" id="statusDot" aria-hidden="true"></div>
+  <!-- Tiny subtle camera active/recording indicator dot (only visible when camera is ON) -->
+  <div class="cam-dot hidden" id="camDot" aria-hidden="true"></div>
+
+  <!-- Invisible secret unlock hotspot (5 rapid taps) -->
+  <div class="secret-hotspot" id="secretHotspot" aria-hidden="true">
+    <span class="secret-ring" id="secretRing"></span>
+  </div>
+
+  <main class="stage" id="stage">
+    <div class="panels-area" id="panelsArea">
+      <!-- Unpaired: QR icon only -->
+      <section class="panel hidden" id="panelPair" aria-label="QR">
+        <div class="icon-orb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3zM20 14v.01M17 20h3v-3"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Locked privacy blackout: dim padlock icon only -->
+      <section class="panel hidden" id="panelLocked" aria-label="Locked">
+        <div class="lock-orb">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2.5"></rect>
+            <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Idle: AneDisplay mark, calm and minimal -->
+      <section class="panel" id="panelIdle" aria-label="AneDisplay">
+        <div class="idle-inner">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+              <rect class="bm-tile" width="100" height="100" rx="24"/>
+              <path class="bm-left" d="M19 79 43 21h13.5L32.5 79z"/>
+              <path class="bm-right" d="M59.35 26.68 81 79H67.5l-7.24-17.5H44.94l4.55-11h6.22L52.6 42.99z"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active: full-bleed operator / country hero lockup + giant white phone number -->
+      <section class="panel hidden" id="panelActive">
+        <div class="active-inner" id="activeInner">
+          <div class="operator-hero hidden" id="operatorHero" aria-live="polite">
+            <div class="hero-logo" id="heroLogo"></div>
+            <div class="hero-subtitle" id="heroSubtitle"></div>
+            <div class="hero-intl-chip hidden" id="heroIntlChip"></div>
+          </div>
+          <div class="phone-readout-wrap">
+            <div class="phone-readout" id="phoneReadout" dir="ltr"></div>
+          </div>
+          <div class="number-accent-bar hidden" id="numberAccentBar" aria-hidden="true"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Integrated editable announcement slideshow (bottom strip when active, full screen when idle) -->
+    <aside class="annonce-band hidden" id="annonceBand" aria-label="Annonce">
+      <div class="annonce-aura" aria-hidden="true"></div>
+      <div class="annonce-slides" id="annonceSlides"></div>
+      <div class="annonce-vignette" aria-hidden="true"></div>
+      <div class="annonce-shimmer" aria-hidden="true"></div>
+      <div class="annonce-dots hidden" id="annonceDots" aria-hidden="true"></div>
+      <div class="annonce-progress hidden" id="annonceProgress" aria-hidden="true">
+        <span class="annonce-progress-fill" id="annonceProgressFill"></span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Secret PIN modal (5 rapid corner taps when a secret PIN is set) -->
+  <div class="secret-backdrop hidden" id="pinModal" role="dialog" aria-modal="true" aria-label="PIN">
+    <div class="pin-card" id="pinCard">
+      <div class="pin-dots" id="pinDots" aria-hidden="true"></div>
+      <div class="pin-grid" id="pinGrid">
+        <button type="button" class="pin-key" data-digit="1">1</button>
+        <button type="button" class="pin-key" data-digit="2">2</button>
+        <button type="button" class="pin-key" data-digit="3">3</button>
+        <button type="button" class="pin-key" data-digit="4">4</button>
+        <button type="button" class="pin-key" data-digit="5">5</button>
+        <button type="button" class="pin-key" data-digit="6">6</button>
+        <button type="button" class="pin-key" data-digit="7">7</button>
+        <button type="button" class="pin-key" data-digit="8">8</button>
+        <button type="button" class="pin-key" data-digit="9">9</button>
+        <button type="button" class="pin-key pin-fn" id="pinCancel" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <button type="button" class="pin-key" data-digit="0">0</button>
+        <button type="button" class="pin-key pin-fn" id="pinBack" aria-label="Delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 6H9l-6 6 6 6h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M16 10l-4 4M12 10l4 4"/></svg>
+        </button>
+      </div>
+      <button type="button" class="pin-ok" id="pinSubmit" aria-label="Unlock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Secret Owner Action Dock (icon-only, auto-hides after 15s) -->
+  <div class="secret-dock hidden" id="secretDock" role="toolbar" aria-label="Actions">
+    <button type="button" class="dock-btn" id="actLock" aria-label="Lock">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="actLockIcon">
+        <rect x="5" y="11" width="14" height="10" rx="2.5"></rect>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3"></path>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn" id="actFullscreen" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn" id="actTheme" aria-label="Theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn" id="actReload" aria-label="Reload">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 4v6h-6M1 20v-6h6"></path>
+        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+      </svg>
+    </button>
+    <button type="button" class="dock-btn dock-close" id="actClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+
+  <script src="/static/display.js?v=8.1"></script>
+</body>
+</html>

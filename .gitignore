@@ -1,0 +1,17 @@
+config.json
+certs/
+annonces/
+recordings/
+bridge/FieldBridge.exe
+bar/AneDisplayBar.exe
+bar/*.dll
+bar/lib/*.dll
+bar_prefs.json
+build/
+dist/
+installer_out/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-admin-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AneDisplay — Admin</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/admin.css?v=1.0">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/icon.svg" alt="AneDisplay" class="logo">
+        <div class="brand-copy">
+          <h1>AneDisplay</h1>
+          <span id="topbarSub">Écran client, annonces &amp; caméra</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-group">
+          <span class="pill" id="pillBridge"><i class="dot"></i>Bridge</span>
+          <span class="pill" id="pillDisplays"><i class="dot"></i>0</span>
+          <span class="pill" id="pillCam"><i class="dot"></i>Cam</span>
+        </div>
+        <button type="button" class="btn btn-subtle btn-sm" id="btnPause">Pause</button>
+        <button type="button" class="btn btn-subtle btn-sm" id="btnToggleLock">Verrouiller</button>
+        <button type="button" class="btn btn-subtle btn-icon" id="btnThemeToggle" title="Thème" aria-label="Theme"></button>
+        <select id="adminLangSelect" class="btn btn-subtle btn-sm" aria-label="Language">
+          <option value="fr">FR</option>
+          <option value="en">EN</option>
+          <option value="ar">AR</option>
+        </select>
+      </div>
+    </header>
+
+    <nav class="tabbar" role="tablist" aria-label="Sections">
+      <button type="button" class="tab-btn is-active" role="tab" data-tab="live" aria-selected="true">
+        <span class="tab-ico" data-ico="monitor"></span>
+        <span id="tabLblLive">Direct &amp; QR</span>
+        <span class="tab-badge hidden" id="tabBadgeLive"></span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="ads" aria-selected="false">
+        <span class="tab-ico" data-ico="image"></span>
+        <span id="tabLblAds">Annonces</span>
+        <span class="tab-badge hidden" id="tabBadgeAds"></span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="camera" aria-selected="false">
+        <span class="tab-ico" data-ico="camera"></span>
+        <span id="tabLblCamera">Caméra</span>
+        <span class="tab-badge hidden" id="tabBadgeCam"></span>
+      </button>
+      <button type="button" class="tab-btn" role="tab" data-tab="settings" aria-selected="false">
+        <span class="tab-ico" data-ico="settings"></span>
+        <span id="tabLblSettings">Réglages</span>
+      </button>
+    </nav>
+
+    <main class="content">
+      <!-- TAB: Live & QR -->
+      <section class="tab-panel" id="panel-live" role="tabpanel">
+        <div class="grid-2-uneven">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <h2 id="lblMirrorLive">Numéro en direct</h2>
+                <p id="lblMirrorVoice">Tapez-le une fois. Votre client le voit.</p>
+              </div>
+              <div class="head-right">
+                <span class="badge" id="previewStateTag">idle</span>
+                <button type="button" class="btn btn-xs btn-danger-ghost" id="btnClear">Effacer</button>
+              </div>
+            </div>
+            <div class="live-readout" id="livePreview">
+              <div class="lp-brand-row hidden" id="lpBrandRow"></div>
+              <div class="lp-phone" id="lpPhone">—</div>
+              <div class="lp-source" id="lpSource">En attente</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 id="lblMirrorScreen">Écran dédié</h2>
+              <span class="mono-chip" id="lanIpChip">—</span>
+            </div>
+            <div class="pair-row">
+              <img id="qrImg" src="/api/admin/qr.svg" alt="QR Code" class="qr-img">
+              <div class="pair-controls">
+                <div class="input-action">
+                  <input type="text" id="displayUrlInput" readonly aria-label="Lien d'écran">
+                  <button type="button" class="btn btn-primary" id="btnCopyUrl">Copier</button>
+                </div>
+                <div class="btn-row">
+                  <a class="btn btn-subtle" href="/" target="_blank" rel="noopener" id="lnkOpenDisplay">Ouvrir l'écran</a>
+                  <button type="button" class="btn btn-danger-ghost" id="btnRotateToken">Régénérer QR</button>
+                </div>
+                <p class="hint" id="lblQrHint">Menu secret téléphone : 5 appuis coin haut-droit (Ctrl+Shift+L sur PC).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Ads -->
+      <section class="tab-panel hidden" id="panel-ads" role="tabpanel">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2 id="lblAdsTitle">Bandeau Annonce</h2>
+              <p id="lblAdsSub">Plein écran au repos, bandeau bas lorsqu'un numéro est affiché.</p>
+            </div>
+            <div class="head-right">
+              <span class="badge" id="annonceStatusChip">Vide</span>
+              <label class="btn btn-primary file-btn" for="annonceFileInput" id="lblAdsAdd">Ajouter</label>
+              <input type="file" id="annonceFileInput" class="hidden" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple>
+              <button type="button" class="btn btn-danger-ghost" id="btnRemoveAnnonce">Tout supprimer</button>
+            </div>
+          </div>
+
+          <label class="dropzone" id="adsDropzone" for="annonceFileInput">
+            <span class="icon-box accent-amber" id="adsDropIcon"></span>
+            <strong id="lblAdsDropTitle">Glissez vos images ou vidéos ici</strong>
+            <span class="hint" id="lblAdsDropSub">PNG, JPG, WebP, GIF ≤ 5 Mo · MP4, WebM, MOV ≤ 25 Mo · max 20 médias</span>
+          </label>
+
+          <div class="inline-bar">
+            <label class="switch">
+              <input type="checkbox" id="cfgAnnonceEnabled">
+              <span id="lblAdsShow">Afficher sur l'écran</span>
+            </label>
+            <div class="inline-field">
+              <label for="cfgAnnonceHeight" id="lblAdsHeight">Hauteur</label>
+              <select id="cfgAnnonceHeight">
+                <option value="15">15%</option>
+                <option value="22">22%</option>
+                <option value="30">30%</option>
+              </select>
+            </div>
+            <div class="inline-field">
+              <label for="cfgAnnonceInterval" id="lblAdsDuration">Durée image</label>
+              <select id="cfgAnnonceInterval">
+                <option value="3">3s</option>
+                <option value="4">4s</option>
+                <option value="5">5s</option>
+                <option value="6">6s</option>
+                <option value="8">8s</option>
+                <option value="10">10s</option>
+                <option value="15">15s</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="annonce-gallery is-empty" id="annonceGallery">
+            <span class="muted">Aucun média ajouté.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Camera -->
+      <section class="tab-panel hidden" id="panel-camera" role="tabpanel">
+        <div class="grid-2-uneven">
+          <div class="card">
+            <div class="card-head">
+              <h2 id="lblCamLive">Flux en direct</h2>
+              <span class="badge" id="camStatusChip">Off</span>
+            </div>
+            <div class="cam-monitor" id="camMonitor">
+              <video id="camLiveVideo" class="hidden" autoplay playsinline muted></video>
+              <span class="muted" id="camEmpty">Caméra désactivée</span>
+              <span class="cam-rec-badge hidden" id="camRecBadge">● REC</span>
+              <button type="button" class="cam-fs-btn hidden" id="btnCamLiveFullscreen" title="Plein écran" aria-label="Fullscreen">⛶</button>
+            </div>
+            <div class="meter-wrap">
+              <span class="muted-sm" id="lblCamMotion">Niveau mouvement</span>
+              <div class="meter-bar"><div class="meter-fill" id="camMotionFill"></div></div>
+              <span class="mono muted-sm" id="camMotionPct">0%</span>
+            </div>
+            <div class="inline-bar">
+              <label class="switch">
+                <input type="checkbox" id="cfgCamEnabled">
+                <span id="lblCamEnabled">Caméra active</span>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="cfgCamRecord">
+                <span id="lblCamRecord">Enregistrer mouvement</span>
+              </label>
+            </div>
+            <div class="form-grid-4">
+              <div class="field">
+                <label for="cfgCamFacing" id="lblCamFacing">Objectif</label>
+                <select id="cfgCamFacing">
+                  <option value="user" id="optFacingUser">Avant</option>
+                  <option value="environment" id="optFacingEnv">Arrière</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgCamSensitivity" id="lblCamSens">Sensibilité</label>
+                <select id="cfgCamSensitivity">
+                  <option value="low" id="optSensLow">Faible</option>
+                  <option value="medium" id="optSensMed">Moyenne</option>
+                  <option value="high" id="optSensHigh">Élevée</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgCamFps">FPS</label>
+                <select id="cfgCamFps">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="5">5</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfgCamWidth" id="lblCamQuality">Qualité</label>
+                <select id="cfgCamWidth">
+                  <option value="320">320p</option>
+                  <option value="480">480p</option>
+                  <option value="640">640p</option>
+                  <option value="1280">1280p</option>
+                  <option value="1920">1920p</option>
+                </select>
+              </div>
+            </div>
+            <p class="hint" id="lblCamNote">Vidéo uniquement (sans audio). Nécessite HTTPS (.\start.ps1) ou le flag Chrome Android.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2 id="camClipsTitle">Clips (0)</h2>
+              <div class="head-right">
+                <button type="button" class="btn btn-xs btn-subtle" id="btnRefreshClips">Actualiser</button>
+                <button type="button" class="btn btn-xs btn-danger-ghost" id="btnDeleteAllClips">Vider</button>
+              </div>
+            </div>
+
+            <div class="cam-player hidden" id="camPlayer">
+              <video id="camPlayerVideo" class="hidden" playsinline muted></video>
+              <img id="camPlayerImg" class="hidden" alt="Clip">
+              <div class="cam-player-controls">
+                <button type="button" class="btn btn-xs btn-primary" id="btnClipPlayPause">Pause</button>
+                <input type="range" id="camPlayerScrub" min="0" max="0" value="0" step="0.1">
+                <select id="camPlayerSpeed" class="cam-speed-select" aria-label="Vitesse">
+                  <option value="1">x1</option>
+                  <option value="1.5">x1.5</option>
+                  <option value="2">x2</option>
+                  <option value="4">x4</option>
+                  <option value="8">x8</option>
+                  <option value="16">x16</option>
+                </select>
+                <span class="hint mono" id="camPlayerInfo">0:00 / 0:00</span>
+                <a class="btn btn-xs btn-subtle hidden" id="btnClipDownload" download>↓</a>
+                <button type="button" class="btn btn-xs btn-subtle" id="btnClipFullscreen" title="Plein écran">⛶</button>
+                <button type="button" class="btn btn-xs btn-danger-ghost" id="btnClosePlayer" title="Fermer">✕</button>
+              </div>
+            </div>
+
+            <div class="cam-clips-list" id="camClipsList">
+              <span class="muted">Aucun mouvement enregistré.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: Settings -->
+      <section class="tab-panel hidden" id="panel-settings" role="tabpanel">
+        <div class="card settings-card">
+          <div class="card-head">
+            <div class="card-title-group">
+              <h2 id="lblSettingsDisplay">Écran &amp; Format</h2>
+              <p id="lblSettingsSub">Paramètres appliqués en direct aux écrans appairés.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnSaveSettings">Enregistrer</button>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="cfgPhoneFormat" id="lblPhoneFormat">Format numéro</label>
+              <select id="cfgPhoneFormat">
+                <option value="auto-dz">Auto DZ (06-66-85-60-60 / 042-36-50-55)</option>
+                <option value="2-2-2-2-2">Mobile 2-2-2-2-2</option>
+                <option value="3-2-2-2">Fixe 3-2-2-2</option>
+                <option value="raw">Brut</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgPhoneSep" id="lblPhoneSep">Séparateur</label>
+              <select id="cfgPhoneSep">
+                <option value="-">Tiret (-)</option>
+                <option value=" ">Espace</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgTheme" id="lblScreenTheme">Thème écran</label>
+              <select id="cfgTheme">
+                <option value="dark">Sombre (OLED)</option>
+                <option value="light">Clair</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgLang" id="lblScreenLang">Direction écran</label>
+              <select id="cfgLang">
+                <option value="fr">LTR (FR / EN)</option>
+                <option value="ar">RTL (AR)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cfgAutoClear" id="lblAutoClear">Effacer auto (sec, 0 = garder)</label>
+              <input type="number" id="cfgAutoClear" min="0" max="300" step="1">
+            </div>
+            <div class="field">
+              <label for="cfgSecretPin" id="lblSecretPin">PIN secret (4–8 chiffres)</label>
+              <input type="password" id="cfgSecretPin" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Vide = inchangé">
+            </div>
+          </div>
+          <div class="inline-bar">
+            <label class="switch">
+              <input type="checkbox" id="cfgOled">
+              <span id="lblOled">Anti-marquage OLED</span>
+            </label>
+            <label class="switch hidden" id="clearPinWrap">
+              <input type="checkbox" id="cfgClearPin">
+              <span id="lblClearPin">Supprimer le PIN</span>
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="footer-brand">AneDisplay</span>
+      <span id="footerMeta">AneSolutions · De petits outils pour les comptoirs occupés.</span>
+    </footer>
+  </div>
+
+  <div id="modalHost" class="hidden"></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/static/admin.js?v=1.0"></script>
+</body>
+</html>
