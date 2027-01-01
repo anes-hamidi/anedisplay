@@ -89,6 +89,7 @@ exe = EXE(
     strip=False,
     upx=False,
     icon=str(ROOT / "brand" / "anesolutions.ico"),
+    version=str(ROOT / "packaging" / "server_version_info.txt"),
     console=False,
 )
 

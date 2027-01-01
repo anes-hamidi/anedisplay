@@ -13,6 +13,12 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
 AppUpdatesURL={#MyAppURL}/releases/latest
+VersionInfoVersion=1.0.1.0
+VersionInfoCompany=AneSolutions (Anes Hamidi)
+VersionInfoDescription=AneDisplay Setup Installer
+VersionInfoProductName=AneDisplay
+VersionInfoProductVersion=1.0.1
+VersionInfoCopyright=Copyright (c) 2026 AneSolutions (MIT License)
 DefaultDirName={autopf}\AneDisplay
 DefaultGroupName={#MyAppName}
 OutputDir=..\installer_out
@@ -52,7 +58,7 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""AneDisplay"""; Flags: runhidden; Tasks: firewall
-Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""AneDisplay"" dir=in action=allow protocol=TCP localport={#MyAppPort} remoteip=localsubnet profile=private,public"; Flags: runhidden; Tasks: firewall
+Filename: "netsh.exe"; Parameters: "advfirewall firewall add rule name=""AneDisplay"" dir=in action=allow program=""{app}\AneDisplayServer.exe"" protocol=TCP localport={#MyAppPort} remoteip=localsubnet profile=private,public"; Flags: runhidden; Tasks: firewall
 Filename: "{app}\{#MyAppExeName}"; Description: "Lancer {#MyAppName} maintenant"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]

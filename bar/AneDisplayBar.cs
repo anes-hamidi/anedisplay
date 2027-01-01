@@ -13,6 +13,7 @@ using System.IO;
 using System.Net;
 using System.Net.Security;
 using System.Net.WebSockets;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
@@ -24,6 +25,15 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
+
+[assembly: AssemblyTitle("AneDisplay")]
+[assembly: AssemblyDescription("Offline-first customer display, ads carousel and counter camera tray app")]
+[assembly: AssemblyCompany("AneSolutions (Anes Hamidi)")]
+[assembly: AssemblyProduct("AneDisplay")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 AneSolutions (MIT License)")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 
 namespace AneDisplayDesktop
 {

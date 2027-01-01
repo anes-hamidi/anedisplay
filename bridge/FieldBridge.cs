@@ -12,11 +12,21 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Automation;
+
+[assembly: AssemblyTitle("AneDisplay FieldBridge")]
+[assembly: AssemblyDescription("Strictly read-only Windows UI Automation focused phone-field reader for AneDisplay")]
+[assembly: AssemblyCompany("AneSolutions (Anes Hamidi)")]
+[assembly: AssemblyProduct("AneDisplay")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 AneSolutions (MIT License)")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyInformationalVersion("1.0.1")]
 
 namespace FieldMirrorBridge
 {
