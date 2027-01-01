@@ -24,7 +24,9 @@ jobs:
           python-version: "3.13"
 
       - name: Install Python dependencies
-        run: python -m pip install --upgrade pip aiohttp cryptography pyinstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
@@ -55,6 +57,40 @@ jobs:
         shell: pwsh
         run: .\packaging\build_installer.ps1
 
+      - name: Generate Release Notes
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $hash = (Get-Content "installer_out\SHA256SUMS.txt" -Raw).Split(' ')[0].Trim()
+          $sizeMb = [math]::Round((Get-Item "installer_out\AneDisplaySetup.exe").Length / 1MB, 1)
+          $notes = @"
+          ## AneDisplay $tag
+
+          Free, open-source (MIT), offline-first Windows tool that turns one spare phone into a **customer number display**, **idle ads banner**, and **counter motion camera**.
+
+          - **Download page:** https://anes-hamidi.github.io/anedisplay/
+          - **Installer:** ``AneDisplaySetup.exe`` ($sizeMb MB, Windows 10/11 64-bit)
+          - **SHA-256:** ``$hash``
+
+          ### Verify Download (PowerShell)
+          ``````powershell
+          Get-FileHash .\AneDisplaySetup.exe -Algorithm SHA256
+          ``````
+
+          ### Windows SmartScreen Note
+          Because AneDisplay is free and open source (OSS code signing pending), Windows may show *"Windows protected your PC"* on first run. Verify the SHA-256 hash above and choose **More info → Run anyway**.
+
+          ### First-Time Phone Pairing (HTTPS)
+          1. Connect the phone to the same Wi-Fi as your PC.
+          2. Click **QR** on the floating mini-toolbar and scan.
+          3. On the one-time local HTTPS warning: **Advanced → Proceed**.
+
+          ---
+          **Full privacy:** Zero telemetry, no cloud, no keyboard hooks, loopback-only admin (``127.0.0.1``). See [SECURITY.md](https://github.com/anes-hamidi/anedisplay/blob/main/SECURITY.md).
+          "@
+          Set-Content -Path "installer_out\RELEASE_NOTES.md" -Value $notes -Encoding UTF8
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -67,6 +103,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
+          body_path: installer_out/RELEASE_NOTES.md
           generate_release_notes: true
           files: |
             installer_out/AneDisplaySetup.exe

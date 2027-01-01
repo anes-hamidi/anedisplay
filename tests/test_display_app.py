@@ -119,8 +119,24 @@ class TestDisplayHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.status, 200)
         data = await r.json()
         self.assertEqual(data["app"], "AneDisplay")
+        self.assertEqual(data["version"], "1.0.1")
 
-        for path in ("/", "/admin", "/panel", "/static/admin.css", "/static/admin.js", "/static/panel.css", "/static/panel.js", "/manifest.json", "/sw.js", "/api/admin/qr.svg"):
+        for path in (
+            "/",
+            "/admin",
+            "/panel",
+            "/static/admin.css",
+            "/static/admin.js",
+            "/static/panel.css",
+            "/static/panel.js",
+            "/manifest.json",
+            "/sw.js",
+            "/icons/icon-192.png",
+            "/icons/icon-512.png",
+            "/icons/icon-maskable-512.png",
+            "/apple-touch-icon.png",
+            "/api/admin/qr.svg",
+        ):
             resp = await self.client.get(path)
             self.assertEqual(resp.status, 200, path)
 

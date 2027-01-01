@@ -29,7 +29,7 @@ namespace AneDisplayDesktop
 {
     static class ReleaseInfo
     {
-        public const string AppVersion = "1.0.0";
+        public const string AppVersion = "1.0.1";
         public const string RepoUrl = "https://github.com/anes-hamidi/anedisplay";
         public const string UpdateApiUrl = "https://api.github.com/repos/anes-hamidi/anedisplay/releases/latest";
         public const string ReleasesUrl = "https://github.com/anes-hamidi/anedisplay/releases/latest";

@@ -357,6 +357,10 @@ class AneDisplayApp:
         app.router.add_get("/annonce/image/{image_id}", self._handle_annonce_image_by_id)
         app.router.add_get("/manifest.json", self._handle_static_file("manifest.json", "application/manifest+json"))
         app.router.add_get("/icon.svg", self._handle_static_file("icon.svg", "image/svg+xml"))
+        app.router.add_get("/apple-touch-icon.png", self._handle_static_file("icons/apple-touch-icon.png", "image/png"))
+        app.router.add_get("/icons/icon-192.png", self._handle_static_file("icons/icon-192.png", "image/png"))
+        app.router.add_get("/icons/icon-512.png", self._handle_static_file("icons/icon-512.png", "image/png"))
+        app.router.add_get("/icons/icon-maskable-512.png", self._handle_static_file("icons/icon-maskable-512.png", "image/png"))
         app.router.add_get(
             "/fonts/space-grotesk-latin-var.woff2",
             self._handle_static_file("fonts/space-grotesk-latin-var.woff2", "font/woff2"),
@@ -461,7 +465,7 @@ class AneDisplayApp:
             )
             if p.startswith("/api/"):
                 resp.headers.setdefault("Cache-Control", "no-store")
-            elif p.startswith("/fonts/"):
+            elif p.startswith(("/fonts/", "/icons/")) or p == "/apple-touch-icon.png":
                 resp.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
             elif p in ("/", "/admin", "/panel", "/manifest.json") or p.startswith("/static/"):
                 resp.headers.setdefault("Cache-Control", "no-cache")
@@ -744,7 +748,7 @@ class AneDisplayApp:
 
     # ---- LAN Read-Only Display API & WS ----
     async def _handle_health(self, _request: web.Request) -> web.Response:
-        return web.json_response({"ok": True, "app": "AneDisplay", "version": "1.0.0"})
+        return web.json_response({"ok": True, "app": "AneDisplay", "version": "1.0.1"})
 
     async def _handle_display_auth(self, request: web.Request) -> web.Response:
         ip = request.remote or "unknown"

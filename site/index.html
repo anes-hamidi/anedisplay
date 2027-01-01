@@ -5,7 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AneDisplay — هاتف واحد مكان 3 أجهزة في محلك | مجاني 100%</title>
   <meta name="description" content="بدل شراء كاميرا مراقبة وشاشة إعلانات وشاشة عرض للزبون، حوّل أي هاتف قديم إلى كل هذا مجاناً وبدون إنترنت ولا اشتراكات.">
+  <meta name="theme-color" content="#060d1a">
+  <link rel="canonical" href="https://anes-hamidi.github.io/anedisplay/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AneDisplay">
+  <meta property="og:url" content="https://anes-hamidi.github.io/anedisplay/">
+  <meta property="og:title" content="AneDisplay — هاتف واحد مكان 3 أجهزة في محلك">
+  <meta property="og:description" content="عرض رقم الهاتف للزبون، لافتة إعلاناتك، وكاميرا مراقبة للكونتوار — في هاتف قديم واحد مجاناً وبدون إنترنت.">
+  <meta property="og:image" content="https://anes-hamidi.github.io/anedisplay/og-image.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AneDisplay — 1 spare phone replaces 3 counter devices">
+  <meta name="twitter:description" content="Free offline-first Windows tool: customer number display, idle ads banner, and counter motion camera.">
+  <meta name="twitter:image" content="https://anes-hamidi.github.io/anedisplay/og-image.png">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,10 +34,12 @@
         </div>
       </a>
       <nav class="header-nav" aria-label="Primary">
-        <a href="#problem" data-i18n="navProblem">المشكلة</a>
-        <a href="#solution" data-i18n="navSolution">الحل</a>
-        <a href="#outcome" data-i18n="navOutcome">النتيجة</a>
-        <a href="#start" data-i18n="navStart">ابدأ الآن</a>
+        <div class="nav-links">
+          <a href="#problem" data-i18n="navProblem">المشكلة</a>
+          <a href="#solution" data-i18n="navSolution">الحل</a>
+          <a href="#outcome" data-i18n="navOutcome">النتيجة</a>
+          <a href="#start" data-i18n="navStart">ابدأ الآن</a>
+        </div>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" data-lang="ar" class="is-active">AR</button>
           <button type="button" data-lang="fr">FR</button>
@@ -47,10 +64,10 @@
           <p class="hero-sub" data-i18n="heroSub">عرض رقم الهاتف للزبون، لافتة إعلاناتك، وكاميرا مراقبة للكونتوار — كلها في هاتف قديم واحد يشتغل تلقائياً مع حاسوبك بـ 0 دج.</p>
 
           <div class="cta-row">
-            <a class="btn btn-primary" id="btnDownload" href="https://github.com/anes-hamidi/anedisplay/releases/download/v1.0.0/AneDisplaySetup.exe" target="_blank" rel="noopener">
+            <a class="btn btn-primary" id="btnDownload" href="https://github.com/anes-hamidi/anedisplay/releases/latest" target="_blank" rel="noopener">
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
               <span data-i18n="ctaDownload">حمّل مجاناً للويندوز</span>
-              <span class="btn-meta" id="verChip">v1.0.0</span>
+              <span class="btn-meta" id="verChip">v1.0.1</span>
             </a>
             <a class="btn btn-ghost" href="#problem" data-i18n="ctaExplore">شاهد كم توفر</a>
           </div>
@@ -58,7 +75,7 @@
           <div class="hero-facts">
             <span data-i18n="fact1">✓ يشتغل خلال دقيقة</span>
             <span data-i18n="fact2">✓ بدون حساب ولا تتبع</span>
-            <span data-i18n="fact3">✓ Windows 10 / 11</span>
+            <span>✓ <bdi dir="ltr">Windows 10 / 11</bdi></span>
           </div>
         </div>
 
@@ -191,8 +208,17 @@
           </article>
 
           <article class="sol-card">
-            <div class="sol-preview prev-cam">
+            <div class="sol-preview prev-cam" aria-hidden="true">
+              <svg class="pv-cam-scene" viewBox="0 0 260 108" fill="none">
+                <rect x="0" y="72" width="260" height="36" fill="#0d1829"/>
+                <line x1="0" y1="72" x2="260" y2="72" stroke="#223656" stroke-width="1.5"/>
+                <circle cx="130" cy="36" r="13" fill="#1e3352"/>
+                <path d="M104 74c0-14 11-23 26-23s26 9 26 23" fill="#1e3352"/>
+                <rect x="92" y="16" width="76" height="62" rx="8" stroke="#ff6b78" stroke-width="1.6" stroke-dasharray="6 4"/>
+                <path d="M12 24v-10h10M248 24v-10h-10M12 84v10h10M248 84v10h-10" stroke="#31cf91" stroke-width="1.5" stroke-opacity="0.6" stroke-linecap="round"/>
+              </svg>
               <span class="pv-rec">● REC</span>
+              <span class="pv-motion-tag" data-i18n="pvCamTag">كشف حركة</span>
               <div class="pv-meter"><span class="pv-fill"></span></div>
             </div>
             <h3 data-i18n="s3Title">3. كاميرا مراقبة صامتة</h3>
@@ -267,10 +293,10 @@
           <h2 data-i18n="finalTitle">جرّبه اليوم في محلك مجاناً</h2>
           <p data-i18n="finalSub">بدون تسجيل، بدون بطاقة بنكية، وبخصوصية كاملة على حاسوبك فقط.</p>
           <div class="cta-row center">
-            <a class="btn btn-primary" id="btnDownloadBottom" href="https://github.com/anes-hamidi/anedisplay/releases/download/v1.0.0/AneDisplaySetup.exe" target="_blank" rel="noopener">
+            <a class="btn btn-primary" id="btnDownloadBottom" href="https://github.com/anes-hamidi/anedisplay/releases/latest" target="_blank" rel="noopener">
               <svg class="btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
               <span data-i18n="ctaDownload">حمّل مجاناً للويندوز</span>
-              <span class="btn-meta" id="verChipBottom">v1.0.0</span>
+              <span class="btn-meta" id="verChipBottom">v1.0.1</span>
             </a>
             <a class="btn btn-secondary" href="https://github.com/anes-hamidi/anedisplay" target="_blank" rel="noopener" data-i18n="ctaGithub">الكود المصدري على GitHub</a>
           </div>

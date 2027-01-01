@@ -4,6 +4,7 @@
   const I18N = {
     ar: {
       title: "AneDisplay — هاتف واحد مكان 3 أجهزة في محلك | مجاني 100%",
+      metaDesc: "بدل شراء كاميرا مراقبة وشاشة إعلانات وشاشة عرض للزبون، حوّل أي هاتف قديم إلى كل هذا مجاناً وبدون إنترنت ولا اشتراكات.",
       by: "من AneSolutions",
       navProblem: "المشكلة",
       navSolution: "الحل",
@@ -50,6 +51,7 @@
       s2Title: "2. إعلاناتك تشتغل وحدها",
       s2Desc: "ارمِ صورك أو فيديوهاتك القصيرة داخل البرنامج. تظهر ملء الشاشة وقت الفراغ، وكشريط أنيق أسفل الرقم وقت البيع.",
       s3Title: "3. كاميرا مراقبة صامتة",
+      pvCamTag: "كشف حركة",
       s3Desc: "نفس الهاتف يراقب الكونتوار ويسجّل فيديو تلقائياً عند وجود حركة مباشرة على حاسوبك — بدون صوت وبدون سحابة.",
       outKicker: "النتيجة في محلك",
       outTitle: "قبل وبعد AneDisplay",
@@ -90,6 +92,7 @@
     },
     fr: {
       title: "AneDisplay — Un téléphone au lieu de 3 appareils coûteux | 100% gratuit",
+      metaDesc: "Numéro affiché au client, bannière pub et caméra de comptoir sur un seul ancien téléphone — gratuit, sans internet ni abonnement.",
       by: "par AneSolutions",
       navProblem: "Le problème",
       navSolution: "La solution",
@@ -98,7 +101,7 @@
       badge: "100% gratuit · Sans abonnement · Sans internet",
       heroTitle: "Arrêtez d'acheter 3 appareils chers. Un vieux téléphone suffit.",
       heroSub: "Numéro affiché au client, bannière pub et caméra de comptoir — réunis sur un seul ancien téléphone connecté automatiquement à votre PC pour 0 DA.",
-      ctaDownload: "Télécharger gratuitement (Windows)",
+      ctaDownload: "Télécharger (Windows)",
       ctaExplore: "Voir les économies",
       ctaGithub: "Code source sur GitHub",
       fact1: "✓ Prêt en 1 minute",
@@ -136,6 +139,7 @@
       s2Title: "2. Vos pubs tournent seules",
       s2Desc: "Ajoutez vos images ou vidéos courtes. Plein écran au repos, bandeau discret sous le numéro quand vous vendez.",
       s3Title: "3. Caméra discrète intégrée",
+      pvCamTag: "Mouvement",
       s3Desc: "Le même téléphone surveille le comptoir et enregistre dès qu'il y a un mouvement sur votre PC — sans son et sans cloud.",
       outKicker: "Le résultat concret",
       outTitle: "Avant et après AneDisplay",
@@ -176,6 +180,7 @@
     },
     en: {
       title: "AneDisplay — One phone instead of 3 costly counter devices | 100% free",
+      metaDesc: "Customer number display, promo banner, and counter motion camera on one spare phone — free, offline-first, zero subscriptions.",
       by: "by AneSolutions",
       navProblem: "Problem",
       navSolution: "Solution",
@@ -184,7 +189,7 @@
       badge: "100% Free · No Subscriptions · Works Offline",
       heroTitle: "Stop buying 3 expensive devices. One spare phone does it all.",
       heroSub: "Customer number display, promo banner, and counter camera — all running automatically on one old phone synced to your PC for $0.",
-      ctaDownload: "Download Free for Windows",
+      ctaDownload: "Download (Windows)",
       ctaExplore: "See what you replace",
       ctaGithub: "Source on GitHub",
       fact1: "✓ Ready in 1 minute",
@@ -222,6 +227,7 @@
       s2Title: "2. Your promos play automatically",
       s2Desc: "Drop in your images or short videos. Full screen when idle, neat banner below the number while serving customers.",
       s3Title: "3. Silent counter camera",
+      pvCamTag: "Motion",
       s3Desc: "The same phone watches your counter and saves video clips straight to your PC when motion happens — no audio, no cloud.",
       outKicker: "The outcome",
       outTitle: "Before and after AneDisplay",
@@ -262,6 +268,8 @@
     },
   };
 
+  const REPO_API_LATEST = "https://api.github.com/repos/anes-hamidi/anedisplay/releases/latest";
+  const ALLOWED_DL_PREFIX = "https://github.com/anes-hamidi/anedisplay/releases/";
   let currentLang = "ar";
 
   function applyLang(lang) {
@@ -270,6 +278,12 @@
     document.documentElement.lang = currentLang;
     document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
     document.title = dict.title;
+    const desc = document.querySelector('meta[name="description"]');
+    if (desc && dict.metaDesc) desc.setAttribute("content", dict.metaDesc);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", dict.title);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc && dict.metaDesc) ogDesc.setAttribute("content", dict.metaDesc);
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const k = el.getAttribute("data-i18n");
       if (dict[k]) el.textContent = dict[k];
@@ -280,23 +294,54 @@
     try { localStorage.setItem("anedisplay_site_lang", currentLang); } catch (_) {}
   }
 
+  function applyReleaseData(version, downloadUrl, sha256) {
+    if (version) {
+      const tag = String(version).startsWith("v") ? String(version) : `v${version}`;
+      document.getElementById("verChip").textContent = tag;
+      document.getElementById("verChipBottom").textContent = tag;
+    }
+    if (downloadUrl && String(downloadUrl).startsWith(ALLOWED_DL_PREFIX)) {
+      document.getElementById("btnDownload").setAttribute("href", downloadUrl);
+      document.getElementById("btnDownloadBottom").setAttribute("href", downloadUrl);
+    }
+    if (sha256 && /^[a-f0-9]{64}$/i.test(String(sha256).trim())) {
+      document.getElementById("hashValue").textContent = String(sha256).trim().toLowerCase();
+    }
+  }
+
   async function loadVersionInfo() {
+    // 1. Instant local fallback from version.json
     try {
       const resp = await fetch("version.json", { cache: "no-store" });
-      if (!resp.ok) return;
-      const data = await resp.json();
-      if (data.version) {
-        const tag = `v${data.version}`;
-        document.getElementById("verChip").textContent = tag;
-        document.getElementById("verChipBottom").textContent = tag;
+      if (resp.ok) {
+        const data = await resp.json();
+        applyReleaseData(data.version, data.downloadUrl, data.sha256);
       }
-      if (data.downloadUrl && data.downloadUrl.startsWith("https://")) {
-        document.getElementById("btnDownload").setAttribute("href", data.downloadUrl);
-        document.getElementById("btnDownloadBottom").setAttribute("href", data.downloadUrl);
+    } catch (_) {}
+
+    // 2. Live sync with latest GitHub Release + SHA256SUMS.txt (strictly read-only public metadata)
+    try {
+      const relResp = await fetch(REPO_API_LATEST, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store",
+      });
+      if (!relResp.ok) return;
+      const rel = await relResp.json();
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+      const exeAsset = assets.find((a) => a && a.name === "AneDisplaySetup.exe");
+      const sumsAsset = assets.find((a) => a && a.name === "SHA256SUMS.txt");
+      let sha = "";
+      if (sumsAsset && typeof sumsAsset.browser_download_url === "string" && sumsAsset.browser_download_url.startsWith(ALLOWED_DL_PREFIX)) {
+        try {
+          const sResp = await fetch(sumsAsset.browser_download_url, { cache: "no-store" });
+          if (sResp.ok) {
+            const text = await sResp.text();
+            const m = text.match(/([a-fA-F0-9]{64})\s+AneDisplaySetup\.exe/);
+            if (m) sha = m[1].toLowerCase();
+          }
+        } catch (_) {}
       }
-      if (data.sha256) {
-        document.getElementById("hashValue").textContent = String(data.sha256);
-      }
+      applyReleaseData(rel.tag_name, exeAsset && exeAsset.browser_download_url, sha);
     } catch (_) {}
   }
 

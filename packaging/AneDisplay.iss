@@ -1,5 +1,5 @@
 #define MyAppName "AneDisplay"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "AneSolutions"
 #define MyAppURL "https://github.com/anes-hamidi/anedisplay"
 #define MyAppExeName "AneDisplay.exe"
