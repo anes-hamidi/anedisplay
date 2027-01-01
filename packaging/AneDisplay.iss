@@ -1,5 +1,5 @@
 #define MyAppName "AneDisplay"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "AneSolutions"
 #define MyAppURL "https://github.com/anes-hamidi/anedisplay"
 #define MyAppExeName "AneDisplay.exe"
@@ -13,11 +13,11 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues
 AppUpdatesURL={#MyAppURL}/releases/latest
-VersionInfoVersion=1.0.1.0
+VersionInfoVersion=1.0.2.0
 VersionInfoCompany=AneSolutions (Anes Hamidi)
 VersionInfoDescription=AneDisplay Setup Installer
 VersionInfoProductName=AneDisplay
-VersionInfoProductVersion=1.0.1
+VersionInfoProductVersion=1.0.2
 VersionInfoCopyright=Copyright (c) 2026 AneSolutions (MIT License)
 DefaultDirName={autopf}\AneDisplay
 DefaultGroupName={#MyAppName}

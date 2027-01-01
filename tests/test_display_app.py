@@ -119,7 +119,7 @@ class TestDisplayHttp(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.status, 200)
         data = await r.json()
         self.assertEqual(data["app"], "AneDisplay")
-        self.assertEqual(data["version"], "1.0.1")
+        self.assertEqual(data["version"], "1.0.2")
 
         for path in (
             "/",

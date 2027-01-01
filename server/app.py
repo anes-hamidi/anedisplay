@@ -748,7 +748,7 @@ class AneDisplayApp:
 
     # ---- LAN Read-Only Display API & WS ----
     async def _handle_health(self, _request: web.Request) -> web.Response:
-        return web.json_response({"ok": True, "app": "AneDisplay", "version": "1.0.1"})
+        return web.json_response({"ok": True, "app": "AneDisplay", "version": "1.0.2"})
 
     async def _handle_display_auth(self, request: web.Request) -> web.Response:
         ip = request.remote or "unknown"

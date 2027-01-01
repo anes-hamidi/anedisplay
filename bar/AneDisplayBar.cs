@@ -31,15 +31,15 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("AneSolutions (Anes Hamidi)")]
 [assembly: AssemblyProduct("AneDisplay")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 AneSolutions (MIT License)")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyInformationalVersion("1.0.2")]
 
 namespace AneDisplayDesktop
 {
     static class ReleaseInfo
     {
-        public const string AppVersion = "1.0.1";
+        public const string AppVersion = "1.0.2";
         public const string RepoUrl = "https://github.com/anes-hamidi/anedisplay";
         public const string UpdateApiUrl = "https://api.github.com/repos/anes-hamidi/anedisplay/releases/latest";
         public const string ReleasesUrl = "https://github.com/anes-hamidi/anedisplay/releases/latest";

@@ -24,9 +24,9 @@ using System.Windows.Automation;
 [assembly: AssemblyCompany("AneSolutions (Anes Hamidi)")]
 [assembly: AssemblyProduct("AneDisplay")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 AneSolutions (MIT License)")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyInformationalVersion("1.0.2")]
 
 namespace FieldMirrorBridge
 {
