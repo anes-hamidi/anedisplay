@@ -951,7 +951,9 @@ namespace AneDisplayDesktop
         private uint _browserPid = 0;
         private string _activeView = "qr";
         private bool _pinned = false;
-        private bool _closing = false;
+        private bool _allowRealClose = false;
+        private bool _webViewStarted = false;
+        private bool _webViewReady = false;
 
         public string ActiveView { get { return _activeView; } }
         public bool IsPinned { get { return _pinned; } set { _pinned = value; TopMost = true; } }
@@ -964,7 +966,7 @@ namespace AneDisplayDesktop
             string initialView,
             bool pinned,
             Action<Dictionary<string, object>> onHostMessage,
-            Action onClosedCallback
+            Action onHiddenCallback
         )
         {
             _paths = paths;
@@ -974,7 +976,7 @@ namespace AneDisplayDesktop
             _activeView = initialView;
             _pinned = (initialView == "camera") && pinned;
             _onHostMessage = onHostMessage;
-            _onClosedCallback = onClosedCallback;
+            _onClosedCallback = onHiddenCallback;
 
             FormBorderStyle = FormBorderStyle.None;
             ShowInTaskbar = false;
@@ -996,10 +998,10 @@ namespace AneDisplayDesktop
 
             Deactivate += delegate
             {
-                if (_pinned || _closing) return;
+                if (_pinned || _allowRealClose || !Visible) return;
                 BeginInvoke((MethodInvoker)delegate
                 {
-                    if (_pinned || _closing || IsDisposed) return;
+                    if (_pinned || _allowRealClose || !Visible || IsDisposed) return;
                     IntPtr fg = NativeMethods.GetForegroundWindow();
                     if (fg == IntPtr.Zero || fg == Handle || fg == _barHandle) return;
                     IntPtr rootOwner = NativeMethods.GetAncestor(fg, NativeMethods.GA_ROOTOWNER);
@@ -1008,7 +1010,7 @@ namespace AneDisplayDesktop
                     NativeMethods.GetWindowThreadProcessId(fg, out fgPid);
                     uint selfPid = (uint)Process.GetCurrentProcess().Id;
                     if (fgPid == selfPid || (_browserPid != 0 && fgPid == _browserPid)) return;
-                    Close();
+                    HidePopout();
                 });
             };
         }
@@ -1026,8 +1028,31 @@ namespace AneDisplayDesktop
             return new Size((int)Math.Round(w * scale), (int)Math.Round(h * scale));
         }
 
+        public void HidePopout()
+        {
+            if (_allowRealClose || IsDisposed) return;
+            _pinned = false;
+            if (Visible)
+            {
+                Hide();
+            }
+            if (_webViewReady)
+            {
+                SendHostJson("{\"type\":\"panel_hidden\"}");
+            }
+            if (_onClosedCallback != null) _onClosedCallback();
+        }
+
+        public void ForceClose()
+        {
+            _allowRealClose = true;
+            if (!IsDisposed) Close();
+        }
+
         public async void InitWebViewAsync()
         {
+            if (_webViewStarted || _allowRealClose || IsDisposed) return;
+            _webViewStarted = true;
             try
             {
                 if (!Directory.Exists(_paths.WebViewDataDir))
@@ -1051,10 +1076,10 @@ namespace AneDisplayDesktop
 
                 CoreWebView2EnvironmentOptions opts = new CoreWebView2EnvironmentOptions(args, null, null, false);
                 CoreWebView2Environment env = await CoreWebView2Environment.CreateAsync(null, _paths.WebViewDataDir, opts);
-                if (_closing || IsDisposed || _webView == null || _webView.IsDisposed) return;
+                if (_allowRealClose || IsDisposed || _webView == null || _webView.IsDisposed) return;
 
                 await _webView.EnsureCoreWebView2Async(env);
-                if (_closing || IsDisposed || _webView == null || _webView.IsDisposed) return;
+                if (_allowRealClose || IsDisposed || _webView == null || _webView.IsDisposed) return;
 
                 CoreWebView2 core = _webView.CoreWebView2;
                 try { _browserPid = core.BrowserProcessId; } catch { _browserPid = 0; }
@@ -1067,7 +1092,17 @@ namespace AneDisplayDesktop
                 core.WebMessageReceived += HandleWebMessage;
                 core.NavigationStarting += HandleNavigationStarting;
                 core.NewWindowRequested += HandleNewWindowRequested;
-                core.WindowCloseRequested += delegate { if (!_closing) Close(); };
+                core.WindowCloseRequested += delegate { HidePopout(); };
+                core.NavigationCompleted += delegate
+                {
+                    _webViewReady = true;
+                    SendHostJson("{\"type\":\"set_view\",\"view\":\"" + EscapeJs(_activeView) + "\"}");
+                    SendHostState();
+                    if (!Visible)
+                    {
+                        SendHostJson("{\"type\":\"panel_hidden\"}");
+                    }
+                };
 
                 string url = _client.BaseUrl
                     + "/panel?view=" + Uri.EscapeDataString(_activeView)
@@ -1079,8 +1114,12 @@ namespace AneDisplayDesktop
             }
             catch
             {
-                OpenEdgeFallback();
-                if (!_closing) Close();
+                _webViewStarted = false;
+                if (Visible)
+                {
+                    OpenEdgeFallback();
+                    HidePopout();
+                }
             }
         }
 
@@ -1111,15 +1150,20 @@ namespace AneDisplayDesktop
             catch { }
         }
 
-        public void SwitchView(string view, Rectangle anchorRect, float scale)
+        public void SwitchView(string view, Rectangle anchorRect, float scale, bool notifyWebView)
         {
             _activeView = view;
             if (view != "camera") _pinned = false;
             Size sz = GetViewSize(view, scale);
             Size = sz;
             Location = ComputeAnchoredLocation(anchorRect, sz);
-            SendHostJson("{\"type\":\"set_view\",\"view\":\"" + EscapeJs(view) + "\"}");
-            SendHostState();
+            BackColor = (_prefs.Theme == "light") ? Color.FromArgb(243, 246, 250) : Color.FromArgb(11, 22, 40);
+            if (_webView != null && !_webView.IsDisposed) _webView.DefaultBackgroundColor = BackColor;
+            if (notifyWebView && _webViewReady)
+            {
+                SendHostJson("{\"type\":\"set_view\",\"view\":\"" + EscapeJs(view) + "\"}");
+                SendHostState();
+            }
         }
 
         public void SendHostState()
@@ -1209,7 +1253,13 @@ namespace AneDisplayDesktop
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            _closing = true;
+            if (!_allowRealClose && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                HidePopout();
+                return;
+            }
+            _allowRealClose = true;
             base.OnFormClosing(e);
         }
 
@@ -1226,7 +1276,6 @@ namespace AneDisplayDesktop
             }
             catch { }
             base.OnFormClosed(e);
-            if (_onClosedCallback != null) _onClosedCallback();
         }
     }
 
@@ -1871,6 +1920,7 @@ namespace AneDisplayDesktop
 
         private UiState _state = new UiState();
         private PopoutForm _popout;
+        private bool _popoutWarmed = false;
         private string _lastClosedView = "";
         private DateTime _lastClosedAt = DateTime.MinValue;
         private bool _exiting = false;
@@ -1999,6 +2049,11 @@ namespace AneDisplayDesktop
                     _bar.SetState(st);
                     UpdateMenuLabels();
                     _tray.Text = BuildTrayTooltip(st);
+                    if (st.ServerOnline && !_popoutWarmed)
+                    {
+                        _popoutWarmed = true;
+                        PrewarmPopout();
+                    }
                 });
             }
             catch { }
@@ -2084,22 +2139,59 @@ namespace AneDisplayDesktop
             OpenPopout(view);
         }
 
+        private PopoutForm EnsurePopout(string initialView)
+        {
+            if (_popout != null && !_popout.IsDisposed) return _popout;
+            PopoutForm pop = new PopoutForm(
+                _paths,
+                _client,
+                _prefs,
+                _bar.Handle,
+                initialView,
+                false,
+                HandleHostMessage,
+                delegate
+                {
+                    _lastClosedView = (_popout != null) ? _popout.ActiveView : initialView;
+                    _lastClosedAt = DateTime.UtcNow;
+                    if (!_bar.IsDisposed) _bar.SetActivePopoutView("");
+                }
+            );
+            Size sz = PopoutForm.GetViewSize(initialView, _bar.UiScale);
+            pop.Size = sz;
+            pop.Location = PopoutForm.ComputeAnchoredLocation(_bar.Bounds, sz);
+            _popout = pop;
+            return pop;
+        }
+
+        private void PrewarmPopout()
+        {
+            if (_exiting || _bar.IsDisposed) return;
+            PopoutForm pop = EnsurePopout("qr");
+            IntPtr unused = pop.Handle;
+            if (unused != IntPtr.Zero)
+            {
+                pop.InitWebViewAsync();
+            }
+        }
+
         private void TogglePopout(string view)
         {
+            bool popVisible = (_popout != null && !_popout.IsDisposed && _popout.Visible);
             // Avoid flicker close-then-reopen when clicking the same toolbar button while Deactivate fires first
-            if (_popout == null && _lastClosedView == view && (DateTime.UtcNow - _lastClosedAt).TotalMilliseconds < 320)
+            if (!popVisible && _lastClosedView == view && (DateTime.UtcNow - _lastClosedAt).TotalMilliseconds < 320)
             {
                 _lastClosedView = "";
                 return;
             }
-            if (_popout != null && !_popout.IsDisposed)
+            if (popVisible)
             {
                 if (_popout.ActiveView == view)
                 {
                     ClosePopout();
                     return;
                 }
-                _popout.SwitchView(view, _bar.Bounds, _bar.UiScale);
+                _popout.SwitchView(view, _bar.Bounds, _bar.UiScale, true);
                 _bar.SetActivePopoutView(view);
                 _popout.Activate();
                 return;
@@ -2109,36 +2201,11 @@ namespace AneDisplayDesktop
 
         private void OpenPopout(string view)
         {
-            if (_popout != null && !_popout.IsDisposed)
-            {
-                _popout.SwitchView(view, _bar.Bounds, _bar.UiScale);
-                _bar.SetActivePopoutView(view);
-                _popout.Activate();
-                return;
-            }
-
-            PopoutForm pop = new PopoutForm(
-                _paths,
-                _client,
-                _prefs,
-                _bar.Handle,
-                view,
-                false,
-                HandleHostMessage,
-                delegate
-                {
-                    _lastClosedView = view;
-                    _lastClosedAt = DateTime.UtcNow;
-                    _popout = null;
-                    if (!_bar.IsDisposed) _bar.SetActivePopoutView("");
-                }
-            );
-            Size sz = PopoutForm.GetViewSize(view, _bar.UiScale);
-            pop.Size = sz;
-            pop.Location = PopoutForm.ComputeAnchoredLocation(_bar.Bounds, sz);
-            _popout = pop;
+            PopoutForm pop = EnsurePopout(view);
+            pop.SwitchView(view, _bar.Bounds, _bar.UiScale, true);
             _bar.SetActivePopoutView(view);
-            pop.Show();
+            if (!pop.Visible) pop.Show();
+            pop.BringToFront();
             pop.Activate();
             pop.InitWebViewAsync();
         }
@@ -2147,9 +2214,8 @@ namespace AneDisplayDesktop
         {
             if (_popout != null && !_popout.IsDisposed)
             {
-                try { _popout.Close(); } catch { }
+                _popout.HidePopout();
             }
-            _popout = null;
             if (!_bar.IsDisposed) _bar.SetActivePopoutView("");
         }
 
@@ -2172,7 +2238,7 @@ namespace AneDisplayDesktop
                 string view = BarPrefs.GetString(msg, "view", "qr");
                 if (_popout != null && !_popout.IsDisposed)
                 {
-                    _popout.SwitchView(view, _bar.Bounds, _bar.UiScale);
+                    _popout.SwitchView(view, _bar.Bounds, _bar.UiScale, false);
                     _bar.SetActivePopoutView(view);
                 }
             }
@@ -2327,7 +2393,11 @@ namespace AneDisplayDesktop
         {
             if (_exiting) return;
             _exiting = true;
-            ClosePopout();
+            if (_popout != null && !_popout.IsDisposed)
+            {
+                try { _popout.ForceClose(); _popout.Dispose(); } catch { }
+            }
+            _popout = null;
             _client.Stop();
             _supervisor.Shutdown(_client);
             _tray.Visible = false;

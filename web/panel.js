@@ -273,6 +273,8 @@
   let settingsDirty = false;
   let renderedAdsKey = "";
   let camLastEventCount = -1;
+  let camClipsLoaded = false;
+  let panelVisible = true;
   let ws = null;
   let wsReconnectDelay = 1500;
   let wsReconnectTimer = null;
@@ -476,6 +478,7 @@
 
   function setView(view, notifySize) {
     currentView = VALID_VIEWS.includes(view) ? view : "qr";
+    panelVisible = true;
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       const active = btn.dataset.view === currentView;
       btn.classList.toggle("is-active", active);
@@ -486,11 +489,14 @@
     if (currentView !== "camera") {
       closeRtc();
       closeClipPlayer();
-    } else {
+    }
+    if (state) {
+      renderActiveView();
+    }
+    if (currentView === "camera" && !camClipsLoaded) {
+      camClipsLoaded = true;
+      camLastEventCount = Number((state && state.camera && state.camera.eventCount) || 0);
       loadCameraClips();
-      if (state && state.config && state.config.camera_enabled && state.camera && state.camera.connected) {
-        requestRtcStream();
-      }
     }
     if (notifySize) {
       const sz = VIEW_SIZES[currentView] || VIEW_SIZES.qr;
@@ -755,7 +761,8 @@
     }
 
     const evCount = Number(cam.eventCount) || 0;
-    if (evCount !== camLastEventCount && currentView === "camera") {
+    if (currentView === "camera" && (!camClipsLoaded || evCount !== camLastEventCount)) {
+      camClipsLoaded = true;
       camLastEventCount = evCount;
       loadCameraClips();
     }
@@ -894,13 +901,19 @@
     el("lblSecretPin").textContent = c.has_secret_pin ? t("secretPinActive") : t("secretPin");
   }
 
+  function renderActiveView() {
+    if (!state) return;
+    if (currentView === "qr") renderQr();
+    else if (currentView === "ads") renderAds();
+    else if (currentView === "camera") renderCamera();
+    else if (currentView === "settings") renderSettings();
+  }
+
   function renderAll() {
     if (!state) return;
     renderNavBadges();
-    renderQr();
-    renderAds();
-    renderCamera();
-    renderSettings();
+    if (!panelVisible) return;
+    renderActiveView();
   }
 
   async function uploadAdFiles(files) {
@@ -1111,8 +1124,14 @@
       window.chrome.webview.addEventListener("message", (ev) => {
         const msg = ev.data;
         if (!msg || typeof msg !== "object") return;
-        if (msg.type === "set_view" && msg.view) setView(msg.view, false);
-        else if (msg.type === "host_state") {
+        if (msg.type === "set_view" && msg.view) {
+          panelVisible = true;
+          setView(msg.view, false);
+        } else if (msg.type === "panel_hidden") {
+          panelVisible = false;
+          closeRtc();
+          closeClipPlayer();
+        } else if (msg.type === "host_state") {
           if (typeof msg.pinned === "boolean") { isPinned = msg.pinned; updatePinButton(); }
           if (typeof msg.autostart === "boolean") el("cfgAutostart").checked = msg.autostart;
           if (msg.theme) applyTheme(msg.theme, false);
