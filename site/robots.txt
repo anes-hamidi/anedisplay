@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anes-hamidi.github.io/anedisplay/sitemap.xml
+Sitemap: https://anedisplay.pages.dev/sitemap.xml

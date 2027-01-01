@@ -69,7 +69,7 @@ jobs:
 
           Free, open-source (MIT), offline-first Windows tool that turns one spare phone into a **customer number display**, **idle ads banner**, and **counter motion camera**.
 
-          - **Download page:** https://anes-hamidi.github.io/anedisplay/
+          - **Download page:** https://anedisplay.pages.dev/
           - **Installer:** ``AneDisplaySetup.exe`` ($sizeMb MB, Windows 10/11 64-bit)
           - **SHA-256:** ``$hash``
 

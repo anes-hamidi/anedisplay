@@ -11,7 +11,7 @@
 [![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20(64--bit)-2b4bf2.svg)](#التثبيت-والتحقق)
 [![Privacy](https://img.shields.io/badge/Telemetry-Zero-0f2138.svg)](SECURITY.md)
 
-[العربية](#-ما-هو-anedisplay) · [Français](#-français) · [English](#-english) · [صفحة التحميل / Website](https://anes-hamidi.github.io/anedisplay/) · [الأمان / Security](SECURITY.md)
+[العربية](#-ما-هو-anedisplay) · [Français](#-français) · [English](#-english) · [صفحة التحميل / Website](https://anedisplay.pages.dev/) · [الأمان / Security](SECURITY.md)
 
 </div>
 
@@ -33,7 +33,7 @@
 
 ### التثبيت والتحقق
 
-1. حمّل `AneDisplaySetup.exe` من [أحدث إصدار على GitHub](https://github.com/anes-hamidi/anedisplay/releases/latest) أو من [صفحة التحميل](https://anes-hamidi.github.io/anedisplay/).
+1. حمّل `AneDisplaySetup.exe` من [أحدث إصدار على GitHub](https://github.com/anes-hamidi/anedisplay/releases/latest) أو من [صفحة التحميل](https://anedisplay.pages.dev/).
 2. *(اختياري ومُوصى به)* تحقق من بصمة الملف `SHA256SUMS.txt`:
 
 </div>
@@ -108,7 +108,7 @@ python -m pip install -r requirements-build.txt
 
 ### Download & Verify
 
-Download `AneDisplaySetup.exe` from [GitHub Releases](https://github.com/anes-hamidi/anedisplay/releases/latest) or the [download page](https://anes-hamidi.github.io/anedisplay/) and verify its SHA-256 hash against `SHA256SUMS.txt`:
+Download `AneDisplaySetup.exe` from [GitHub Releases](https://github.com/anes-hamidi/anedisplay/releases/latest) or the [download page](https://anedisplay.pages.dev/) and verify its SHA-256 hash against `SHA256SUMS.txt`:
 
 ```powershell
 Get-FileHash .\AneDisplaySetup.exe -Algorithm SHA256
